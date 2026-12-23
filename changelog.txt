@@ -21,8 +21,11 @@ Same mod id, same job: TPS profile entities / block entities / scheduled block
 and fluid ticks, overlay heat boxes + labels, profile GUI, /observable commands,
 protobuf+gzip network, optional sampler + upload.
 
-Built NeoForge jar: forge/build/libs/observable-5.4.3-26.1.2.jar
+Built NeoForge jar: forge/build/libs/observable-5.4.4-26.1.2.jar
 Requires at runtime: Architectury API 20.2.19+, Kotlin for Forge 6.6.0+
+5.4.3-26.1.2 was the first ATM11 jar. 5.4.4-26.1.2 adds the in-game report
+window (website-shaped), optional client, and Visit chat commands. Details
+are in the "5.4.4-26.1.2 fork extras" section near the bottom.
 
 If you merge this back, start from Polypheides pr/5-i18n, then apply the
 "This fork vs Polypheides" section at the bottom (small).
@@ -49,7 +52,7 @@ gradle.properties (this fork, ATM11-matched):
   fabric_loader_version=0.19.2
   fabric_api_version=0.150.0+26.1.2
   fabric_language_kotlin_version=1.13.13+kotlin.2.4.10
-  mod_version=5.4.3-26.1.2
+  mod_version=5.4.4-26.1.2
 
 Polypheides 26.1 PRs used NeoForge 26.1.2.76, Architectury 20.0.6, KFF 6.2.0.
 This fork bumped those three so the jar loads on ATM11 (26.1.2.130 +
@@ -233,6 +236,11 @@ Player receive check: NetworkManager.canPlayerReceive(player, s2cLocation)
 
 S2C / C2S packet classes are the same idea (InitTPSProfile, RequestAvailability,
 ProfilingStarted, ProfilingCompleted, ProfilingResult, Availability, ProfilerInactive).
+5.4.4 also sends S2C OpenReport, and ProfilingResult now has
+diagnostics: String (default "") after data + link. Protobuf field order:
+do not reorder existing fields if you keep a 5.4.3 client talking to a 5.4.4
+server; the new field is appended with a default so old clients that still
+decode the class by name may break anyway (class payload is the FQCN).
 
 Client packet handlers moved to ObservableClient.clientInit() so common Observable.kt
 does not classload client GUI on the dedicated server.
@@ -309,6 +317,7 @@ Commands (still /observable, op/gamemaster)
 /observable
 /observable config
 /observable run <duration>
+/observable report                 (5.4.4: open in-game report; client required)
 /observable allow <player>
 /observable deny <player>
 /observable set <field> <value>   (reflects ServerSettingsData fields)
@@ -338,8 +347,8 @@ forge/src/main/resources/META-INF/neoforge.mods.toml:
 fabric.mod.json authors include SultonMRP, Cursor Grok after tasgon.
 README.md rewritten as a 26.1.2 fork notice + your GitHub URL.
 
-No intentional gameplay changes on top of the 26.1 port. Overlay, sampler,
-upload, commands, and mixins are the Polypheides 26.1 behaviour.
+5.4.3-26.1.2 had no gameplay changes on top of the 26.1 port. 5.4.4-26.1.2
+does (in-game report + optional-client chat). See the section below.
 
 -------------------------------------------------------------------------------
 Open PRs on your repo this tree is based on
@@ -366,6 +375,170 @@ Suggested merge order for upstream
 4. Re-test mixin targets on each NeoForge patch (tickFluid signature is the
    easy break).
 5. Overlay VBO/GpuBuffer cache is still a follow-up (PR 134 note).
+6. 5.4.4 extras below are optional if you only wanted the 26.1 compile. Take
+   them if you want an in-game copy of the website report.
+
+-------------------------------------------------------------------------------
+5.4.4-26.1.2 fork extras (in-game report, optional client)
+-------------------------------------------------------------------------------
+Gameplay / UX on top of the 26.1 port. Website upload is unchanged
+(ServerSettings.uploadURL). The in-game window is extra, not a replacement.
+
+Intent
+------
+- Server-side profiler stays required. Client jar is optional.
+- After /observable run (or Profile TPS), every player who started the profile
+  gets a vanilla chat website link if upload succeeded.
+- In-game report link, overlay packets, and /observable report only for
+  clients that registered the S2C channel (NetworkManager.canPlayerReceive).
+- Without the client: website report only, no overlay, no window, no Visit.
+- With the client: website + yellow "Open in-game report" + overlay + Visit.
+- The report window does NOT auto-open when the duration ends. Chat click
+  (or /observable report, or the Results button on ProfileScreen) opens it.
+
+Handshake
+---------
+neoforge.mods.toml: displayTest = "IGNORE_ALL_VERSION" at file root so a
+client without Observable can join a server that has it. Not serverSideOnly
+(the same jar still loads overlay when present on the client).
+
+BetterChannel.canReceive(player) wraps
+NetworkManager.canPlayerReceive(player, s2cLocation). sendToPlayers already
+filtered on that; 5.4.4 uses the helper for chat + /observable report too.
+
+Chat (server, vanilla Components so missing-client players can read them)
+------------------------------------------------------------------------
+common/.../util/Constants.kt helpers (ClickEvent records, 26.1):
+  websiteReportMessage(url)
+    translatableWithFallback text.observable.profile_uploaded
+    fallback "Profile uploaded to %s"
+    aqua underlined OpenUrl
+  uploadFailedMessage()
+    text.observable.upload_failed / "Profile could not be uploaded"
+  inGameReportLink()
+    text.observable.report_open / "Open in-game report"
+    yellow underlined RunCommand "/observable report"
+  clientRequiredMessage()
+    text.observable.client_required /
+    "Observable is not installed on this client. Use the website report."
+
+Profiler.stopRunning() after send ProfilingResult:
+  notifyProfileChat(link) to Profiler.player only (same as the result packet).
+  Always website or upload-failed. inGameReportLink only if canReceive.
+
+ObservableClient ProfilingResult handler:
+  still stores RESULTS + RESULTS_DIAGNOSTICS, Overlay.loadSync(), local JSON
+  save when link == null (text.observable.profile_saved).
+  Does not reprint website/window chat (server already did).
+  Does not setScreen(ReportScreen) — chat click only.
+
+/observable report
+------------------
+Commands.kt under the existing gamemaster requires:
+  console -> "Players only"
+  !canReceive -> sendFailure(clientRequiredMessage())
+  else CHANNEL.sendToPlayer(OpenReport)
+
+S2C OpenReport is a kotlinx.serialization object on S2CPacket.
+Client handler: Minecraft.getInstance().setScreen(ReportScreen()).
+ClickEvent.Custom is server-bound on 26.1, so the chat link is RunCommand
+instead of a client-only custom payload.
+
+Visit
+-----
+Unchanged command tree (already 26.1):
+  /observable tp <dim> entity <id>
+  /observable tp <dim> position <x> <y> <z>
+DimensionArgument + IntegerArgument / Vec3Argument. teleport() still uses
+PositionMoveRotation on the same dimension, teleportTo(level, ...) otherwise.
+
+New common/.../client/ReportTeleport.kt:
+  entity(dim, id) -> sendCommand("observable tp $dim entity $id")
+  position(dim, pos) -> sendCommand("observable tp $dim position x y z")
+No leading slash (ClientPacketListener.sendCommand).
+
+Report window
+-------------
+New common/.../client/ReportScreen.kt
+Screen title screen.observable.report. isPauseScreen = false.
+Top row of buttons (not vanilla tabs), order matches the website:
+  Individual, Chunks, Aggregate, Traces, Info
+  keys text.observable.tab.<lowercase enum>
+Search EditBox (text.observable.search). Rebuilds the list on change.
+List: ContainerObjectSelectionList + extractContent on 26.1
+  GuiGraphicsExtractor (not Screen.render(GuiGraphics)).
+Visit buttons: Button.builder + extractRenderState (26.1 widget extract).
+Back: gui.back -> ObservableClient.PROFILE_SCREEN.
+
+Individual: entities + blocks per dim, sort by rate desc.
+  row: "<type>   N µs/t (T ticks)   (x, y, z)"  + Visit
+  entity Visit -> ReportTeleport.entity; else position.
+  header: text.observable.report_entries
+    "%s — %s µs/t (%s ticks)"  dim, summed µs/t, ProfilingData.ticks
+
+Chunks: HashMap ChunkPos, sum rates, Visit to the hottest entry pos.
+  row: "(cx, cz)   N µs/t"  (no ticks; same as your overlay chunk panel)
+  header: text.observable.report_chunks
+    "%s — %s µs/t (%s items)"
+
+Aggregate: group by type, sum rate and ticks (cow 20*100 ticks = 2000).
+  row: "<type>   N µs/t (T ticks)"  (matches overlay Aggregated Results)
+
+Traces: walk SerializedTraceMap, indent, className::methodName count.
+  empty -> text.observable.no_traces (sampler off)
+
+Info: Observable.RESULTS_DIAGNOSTICS, line-split, search filter.
+
+Rate helper: nanos/1000 rounded, then "N µs/t (T ticks)".
+
+Diagnostics
+-----------
+Observable.RESULTS_DIAGNOSTICS: String, cleared in clearResults().
+Profiler.getDiagnostics() was already a JsonObject (minecraftVersion,
+modLoader, observableVersion, additionalDiagnostics System Report + Mods).
+New formatDiagnostics(JsonObject) in Diagnostics.kt for the Info tab.
+Uses JsonPrimitive.contentOrNull (not .content) so missing keys are "".
+ProfilingResult(data, link, diagnostics: String = "").
+
+ProfileScreen
+-------------
+Results button (screen.observable.results) under Profile TPS / Settings.
+.active = Observable.RESULTS != null. Opens ReportScreen() (new instance
+each time so a second profile is not a stale singleton).
+
+Lang (en_us, ru_ru, sv_se)
+--------------------------
+screen.observable.report
+screen.observable.results
+text.observable.report_open
+text.observable.client_required
+text.observable.tab.individual / chunks / aggregate / traces / info
+text.observable.visit
+text.observable.search
+text.observable.no_results
+text.observable.report_entries
+text.observable.report_chunks
+text.observable.no_traces
+Do not reuse text.observable.report (that is still the GitHub issues string).
+
+New files vs 5.4.3
+------------------
+common/src/main/kotlin/observable/client/ReportScreen.kt
+common/src/main/kotlin/observable/client/ReportTeleport.kt
+formatDiagnostics + JsonObject.str in Diagnostics.kt (same file as
+Profiler.getDiagnostics)
+
+Edited
+------
+S2CPacket.kt, BetterChannel.kt, Commands.kt, Profiler.kt, Diagnostics.kt,
+Observable.kt (RESULTS_DIAGNOSTICS), ObservableClient.kt, ProfileScreen.kt,
+Constants.kt, neoforge.mods.toml (displayTest), gradle.properties
+(mod_version 5.4.4-26.1.2), README.md, three lang json.
+
+Not changed
+-----------
+NativeProfiler / mixins / overlay draw path / upload HTTP / sampler.
+Fabric module is still in the tree; ATM11 ships the NeoForge shadowJar.
 
 Questions: SultonMRP (this fork). Original project and issue tracker stay yours:
 https://github.com/tasgon/observable

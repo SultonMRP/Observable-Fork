@@ -85,11 +85,11 @@ class BetterChannel(val id: Identifier) {
         LOGGER.info("Registered ${T::class.java}")
     }
 
+    fun canReceive(player: ServerPlayer): Boolean = NetworkManager.canPlayerReceive(player, s2cLocation)
+
     inline fun <reified T : Any> sendToPlayers(players: Iterable<ServerPlayer>, msg: T) {
         NetworkManager.sendToPlayers(
-            players.filter {
-                NetworkManager.canPlayerReceive(it, s2cLocation)
-            },
+            players.filter { canReceive(it) },
             createPayload(msg, Side.S2C),
         )
     }

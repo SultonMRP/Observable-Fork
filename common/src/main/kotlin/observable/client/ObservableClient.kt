@@ -48,10 +48,9 @@ object ObservableClient {
 
         ProfilerBridge.setScreenOpener {
             val mc = Minecraft.getInstance()
-            if (mc.screen is ProfileScreen) {
-                mc.setScreen(null)
-            } else {
-                mc.setScreen(PROFILE_SCREEN)
+            when (mc.screen) {
+                is ProfileScreen, is ReportScreen -> mc.setScreen(null)
+                else -> mc.setScreen(PROFILE_SCREEN)
             }
         }
 
@@ -94,27 +93,19 @@ object ObservableClient {
 
         Observable.CHANNEL.register { t: S2CPacket.ProfilingResult, _ ->
             Observable.RESULTS = t.data
+            Observable.RESULTS_DIAGNOSTICS = t.diagnostics
             PROFILE_SCREEN.action = ProfileScreen.Action.NewProfile(ClientConfig.data.profileDuration)
             Overlay.loadSync()
 
             val mc = Minecraft.getInstance()
-
-            if (t.link != null) {
-                val linkComp =
-                    Component.literal(t.link)
-                        .withStyle {
-                            it.withColor(net.minecraft.ChatFormatting.AQUA)
-                                .withUnderlined(true)
-                                .withClickEvent(observable.util.clickOpenUrl(t.link))
-                        }
-
-                val msg = Component.translatable("text.observable.profile_uploaded", linkComp)
-                mc.player?.sendSystemMessage(msg)
-            } else {
+            if (t.link == null) {
                 val localLink = ProfileExporter.export(t.data)
-                val msg = Component.translatable("text.observable.profile_saved", localLink)
-                mc.player?.sendSystemMessage(msg)
+                mc.player?.sendSystemMessage(Component.translatable("text.observable.profile_saved", localLink))
             }
+        }
+
+        Observable.CHANNEL.register { _: S2CPacket.OpenReport, _ ->
+            Minecraft.getInstance().setScreen(ReportScreen())
         }
 
         Observable.CHANNEL.register { t: S2CPacket.Availability, _ ->

@@ -56,6 +56,7 @@ class ProfileScreen : Screen(Component.translatable("screen.observable.profile")
     var modeBtn: Button? = null
     var clearBtn: Button? = null
     var settingsBtn: Button? = null
+    var resultsBtn: Button? = null
     var sample = false
 
     private fun openLink(dest: String) {
@@ -116,11 +117,24 @@ class ProfileScreen : Screen(Component.translatable("screen.observable.profile")
             }
         this.settingsBtn = settingsBtn
 
+        val resultsBtn =
+            button(
+                startBtn.x,
+                startBtn.y + startBtn.height + 4,
+                settingsBtn.x + settingsBtn.width - startBtn.x,
+                20,
+                Component.translatable("screen.observable.results")
+            ) {
+                Minecraft.getInstance().setScreen(ReportScreen())
+            }
+        resultsBtn.active = Observable.RESULTS != null
+        this.resultsBtn = resultsBtn
+
         val samplerBtn =
             addRenderableWidget(
                 BetterCheckbox(
                     startBtn.x,
-                    startBtn.y + startBtn.height + 18,
+                    resultsBtn.y + resultsBtn.height + 18,
                     settingsBtn.x + settingsBtn.width - startBtn.x,
                     20,
                     Component.translatable("text.observable.sampler"),
@@ -226,6 +240,7 @@ class ProfileScreen : Screen(Component.translatable("screen.observable.profile")
 
         // Update button states
         clearBtn?.active = Observable.RESULTS != null
+        resultsBtn?.active = Observable.RESULTS != null
         modeBtn?.message = getModeMessage()
 
         // Category Headers

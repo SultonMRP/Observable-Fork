@@ -10,7 +10,9 @@ class S2CPacket {
 
     @Serializable object ProfilerInactive
 
-    @Serializable data class ProfilingResult(val data: ProfilingData, val link: String?)
+    @Serializable object OpenReport
+
+    @Serializable data class ProfilingResult(val data: ProfilingData, val link: String? = null, val diagnostics: String = "")
 
     @Serializable
     enum class Availability {

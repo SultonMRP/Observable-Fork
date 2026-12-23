@@ -47,5 +47,19 @@
   "text.observable.silence_join": "Dölj anslutningsmeddelande:",
   "text.observable.status.finished": "Profilering klar. Vänta...",
   "text.observable.status.new": "Varaktighet: %s sekunder (skrolla för att ändra)",
-  "text.observable.status.running": "Profilerar, %s sekunder kvar"
+  "text.observable.status.running": "Profilerar, %s sekunder kvar",
+  "screen.observable.report": "Observable-rapport",
+  "text.observable.report_open": "Öppna rapport i spelet",
+  "text.observable.client_required": "Observable är inte installerat på den här klienten. Använd webbrapporten.",
+  "text.observable.tab.individual": "Individual",
+  "text.observable.tab.chunks": "Chunks",
+  "text.observable.tab.aggregate": "Aggregate",
+  "text.observable.tab.traces": "Traces",
+  "text.observable.tab.info": "Info",
+  "text.observable.visit": "Visit",
+  "text.observable.search": "Sök...",
+  "text.observable.no_results": "Ingen profildata. Kör en TPS-profil först.",
+  "text.observable.report_entries": "%s — %s µs/t (%s ticks)",
+  "text.observable.report_chunks": "%s — %s µs/t (%s items)",
+  "text.observable.no_traces": "Inga spår. Aktivera samplern."
 }

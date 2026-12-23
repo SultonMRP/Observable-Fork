@@ -47,5 +47,19 @@
   "text.observable.silence_join": "Disable join message:",
   "text.observable.status.finished": "Profile finished. Please wait...",
   "text.observable.status.new": "Duration: %s seconds (scroll to change)",
-  "text.observable.status.running": "Profiling, %s seconds left"
+  "text.observable.status.running": "Profiling, %s seconds left",
+  "screen.observable.report": "Observable Report",
+  "text.observable.report_open": "Open in-game report",
+  "text.observable.client_required": "Observable is not installed on this client. Use the website report.",
+  "text.observable.tab.individual": "Individual",
+  "text.observable.tab.chunks": "Chunks",
+  "text.observable.tab.aggregate": "Aggregate",
+  "text.observable.tab.traces": "Traces",
+  "text.observable.tab.info": "Info",
+  "text.observable.visit": "Visit",
+  "text.observable.search": "Search entries...",
+  "text.observable.no_results": "No profile data. Run a TPS profile first.",
+  "text.observable.report_entries": "%s — %s µs/t (%s ticks)",
+  "text.observable.report_chunks": "%s — %s µs/t (%s items)",
+  "text.observable.no_traces": "No traces. Enable the sampler for stack samples."
 }

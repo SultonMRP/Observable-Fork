@@ -16,6 +16,9 @@ import observable.Observable
 import observable.Props
 import observable.net.*
 import observable.net.S2CPacket
+import observable.util.inGameReportLink
+import observable.util.uploadFailedMessage
+import observable.util.websiteReportMessage
 import java.net.HttpURLConnection
 import java.util.*
 import java.util.zip.GZIPOutputStream
@@ -143,7 +146,11 @@ class Profiler {
         Observable.LOGGER.info("Profiler ran for $ticks ticks, sending data")
 
         val link = uploadProfile(data, diagnostics)
-        Observable.CHANNEL.sendToPlayers(playerList, S2CPacket.ProfilingResult(data, link))
+        Observable.CHANNEL.sendToPlayers(
+            playerList,
+            S2CPacket.ProfilingResult(data, link, formatDiagnostics(diagnostics)),
+        )
+        notifyProfileChat(link)
 
         Observable.LOGGER.info("Data transfer complete!")
 
@@ -152,6 +159,18 @@ class Profiler {
             ?.players
             ?.filter { Observable.hasPermission(it) }
             ?.let { Observable.CHANNEL.sendToPlayers(it, S2CPacket.ProfilerInactive) }
+    }
+
+    private fun notifyProfileChat(link: String?) {
+        val target = player ?: return
+        if (link != null) {
+            target.sendSystemMessage(websiteReportMessage(link))
+        } else {
+            target.sendSystemMessage(uploadFailedMessage())
+        }
+        if (Observable.CHANNEL.canReceive(target)) {
+            target.sendSystemMessage(inGameReportLink())
+        }
     }
 
     fun init() {

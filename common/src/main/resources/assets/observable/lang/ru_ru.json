@@ -47,5 +47,19 @@
   "text.observable.render_mode": "Режим рендеринга",
   "text.observable.render_mode.cubes": "Кубы",
   "text.observable.render_mode.wireframe": "Сетка",
-  "text.observable.silence_join": "Скрыть сообщение при входе:"
+  "text.observable.silence_join": "Скрыть сообщение при входе:",
+  "screen.observable.report": "Отчёт Observable",
+  "text.observable.report_open": "Открыть отчёт в игре",
+  "text.observable.client_required": "Observable не установлен на этом клиенте. Используйте отчёт на сайте.",
+  "text.observable.tab.individual": "Individual",
+  "text.observable.tab.chunks": "Chunks",
+  "text.observable.tab.aggregate": "Aggregate",
+  "text.observable.tab.traces": "Traces",
+  "text.observable.tab.info": "Info",
+  "text.observable.visit": "Visit",
+  "text.observable.search": "Поиск...",
+  "text.observable.no_results": "Нет данных профиля. Сначала запустите анализ TPS.",
+  "text.observable.report_entries": "%s — %s µs/t (%s ticks)",
+  "text.observable.report_chunks": "%s — %s µs/t (%s items)",
+  "text.observable.no_traces": "Нет трасс. Включите семплер."
 }

@@ -4,6 +4,7 @@ issueTrackerURL = "https://github.com/tasgon/observable/issues"
 license = "MPL"
 authors = "tasgon, SultonMRP, Cursor Grok"
 credits = "tasgon (original), Polypheides (26.1 port), SultonMRP, Cursor Grok (26.1.2 NeoForge fork)"
+displayTest = "IGNORE_ALL_VERSION"
 
 [[mods]]
 modId = "observable"

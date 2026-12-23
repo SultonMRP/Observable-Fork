@@ -6,6 +6,8 @@ Original author and canonical repo: [tasgon/observable](https://github.com/tasgo
 
 This keeps the same mod id (`observable`): TPS profiling for entities, block entities, scheduled blocks and fluids, in-world overlay, profile screen, and `/observable` commands.
 
+**Server-side, client optional.** The dedicated server jar is enough for `/observable run` and the website report. Overlay, in-game report window, and Visit are client extras — players without the client mod only get the website link.
+
 26.1 overlay, mixins, and networking follow Polypheides' open PRs on the original repo. This fork pins **NeoForge 26.1.2.130**, **Architectury API 20.2.19**, and **Kotlin for Forge 6.6.0** (ATM11).
 
 If you are tasgon merging 26.1.2 back upstream, read **[changelog.txt](changelog.txt)** — full code-change notes, API maps, and file list.
@@ -27,6 +29,9 @@ Bind **Open Profiler Menu** under Controls (default U), or run `/observable` as 
 
 `/observable` — help  
 `/observable run <seconds>` — start a TPS profile  
+`/observable report` — open the in-game report window (client mod required)  
+`/observable tp <dim> entity <id>` — teleport to a profiled entity  
+`/observable tp <dim> position <x> <y> <z>` — teleport to a profiled position  
 `/observable config` — dump server settings  
 `/observable allow <player>` / `/observable deny <player>`  
 `/observable set <field> <value>`  

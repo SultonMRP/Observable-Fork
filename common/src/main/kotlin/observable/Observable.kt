@@ -23,9 +23,11 @@ object Observable {
     val PROFILER by lazy { Profiler() }
     var SERVER_INSTANCE: MinecraftServer? = null
     var RESULTS: ProfilingData? = null
+    var RESULTS_DIAGNOSTICS: String = ""
 
     fun clearResults() {
         RESULTS = null
+        RESULTS_DIAGNOSTICS = ""
     }
 
     fun hasPermission(player: ServerPlayer): Boolean {

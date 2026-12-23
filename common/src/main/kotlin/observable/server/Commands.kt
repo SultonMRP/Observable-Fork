@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3
 import observable.Observable
 import observable.net.*
 import observable.util.MOD_URL_COMPONENT
+import observable.util.clientRequiredMessage
 
 val OBSERVABLE_COMMAND
     get() =
@@ -28,6 +29,21 @@ val OBSERVABLE_COMMAND
                 Commands.literal("config").executes { ctx ->
                     ctx.source.sendSuccess({ Component.literal(ServerSettings.toString()) }, false)
                     1
+                }
+            )
+            .then(
+                Commands.literal("report").executes { ctx ->
+                    val player = ctx.source.player
+                    if (player == null) {
+                        ctx.source.sendFailure(Component.literal("Players only"))
+                        0
+                    } else if (!Observable.CHANNEL.canReceive(player)) {
+                        ctx.source.sendFailure(clientRequiredMessage())
+                        0
+                    } else {
+                        Observable.CHANNEL.sendToPlayer(player, S2CPacket.OpenReport)
+                        1
+                    }
                 }
             )
             .then(
