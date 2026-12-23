@@ -6,7 +6,7 @@ Original source: https://github.com/tasgon/observable
 Original CurseForge (tasgon, not this fork): https://www.curseforge.com/minecraft/mc-mods/observable
   project 509575
 
-This fork: https://github.com/SultonMRP/Observable
+This fork: https://github.com/SultonMRP/Observable-Fork (forked from tasgon/observable)
 Fork maintainers: SultonMRP, Cursor Grok
 26.1 overlay / profiler / network: Polypheides PRs 132-136 on tasgon/observable
 
@@ -17,4 +17,4 @@ This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-Source of this fork (MPL 3.2 Executable Form): https://github.com/SultonMRP/Observable
+Source of this fork (MPL 3.2 Executable Form): https://github.com/SultonMRP/Observable-Fork

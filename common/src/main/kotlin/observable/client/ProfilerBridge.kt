@@ -75,6 +75,7 @@ object ProfilerBridge {
 
     @JvmStatic
     fun openProfileScreen() {
+        if (!ObservableClient.isAwake()) return
         screenOpener?.accept(Minecraft.getInstance().deltaTracker)
     }
 

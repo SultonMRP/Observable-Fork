@@ -28,6 +28,34 @@ object ObservableClient {
             ClientConfig.save()
         }
 
+    private var joinHintPending = false
+
+    /**
+     * Singleplayer / LAN host always runs. Remote multiplayer only runs when the
+     * server registered Observable's C2S channel; otherwise the client sleeps.
+     */
+    fun isAwake(): Boolean {
+        val mc = Minecraft.getInstance()
+        if (mc.hasSingleplayerServer()) return true
+        return try {
+            Observable.CHANNEL.canTalkToServer()
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun drainKeys() {
+        while (KEY_OPEN_SETTINGS.consumeClick()) {}
+        while (KEY_TOGGLE_OVERLAY.consumeClick()) {}
+        while (KEY_CYCLE_RENDER_MODE.consumeClick()) {}
+    }
+
+    fun sleepIfIdle(): Boolean {
+        if (isAwake()) return false
+        drainKeys()
+        return true
+    }
+
     fun showJoinMessage() {
         if (ClientConfig.data.silenceJoinMessage) return
         val mc = Minecraft.getInstance()
@@ -47,6 +75,7 @@ object ObservableClient {
         ProfilerBridge.setHudRenderer(Overlay::renderHud)
 
         ProfilerBridge.setScreenOpener {
+            if (!isAwake()) return@setScreenOpener
             val mc = Minecraft.getInstance()
             when (mc.screen) {
                 is ProfileScreen, is ReportScreen -> mc.setScreen(null)
@@ -59,6 +88,11 @@ object ObservableClient {
         KeyMappingRegistry.register(KEY_CYCLE_RENDER_MODE)
 
         ClientTickEvent.CLIENT_POST.register { mc ->
+            if (sleepIfIdle()) return@register
+            if (joinHintPending) {
+                joinHintPending = false
+                showJoinMessage()
+            }
             if (KEY_OPEN_SETTINGS.consumeClick() && mc.player != null) {
                 ProfilerBridge.openProfileScreen()
             }
@@ -75,12 +109,15 @@ object ObservableClient {
         }
 
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register {
-            showJoinMessage()
+            PROFILE_SCREEN.action = ProfileScreen.Action.UNAVAILABLE
+            joinHintPending = true
         }
 
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register {
             Observable.clearResults()
             ProfilerBridge.clear()
+            PROFILE_SCREEN.action = ProfileScreen.Action.UNAVAILABLE
+            joinHintPending = false
         }
 
         Observable.CHANNEL.register { t: S2CPacket.ProfilingStarted, _ ->

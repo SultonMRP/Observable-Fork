@@ -113,6 +113,7 @@ object Overlay : ClientBridge, WorldRenderer {
         graphics: GuiGraphicsExtractor,
         delta: DeltaTracker,
     ) {
+        if (ObservableClient.sleepIfIdle()) return
         if (!ObservableClient.isOverlayEnabled || Observable.RESULTS == null) return
         val mc = Minecraft.getInstance()
         val partialTicks = delta.getGameTimeDeltaPartialTick(true)
@@ -143,6 +144,7 @@ object Overlay : ClientBridge, WorldRenderer {
         cameraState: net.minecraft.client.renderer.state.level.CameraRenderState,
         flush: Boolean,
     ) {
+        if (ObservableClient.sleepIfIdle()) return
         if (ProfilerBridge.isSettingsKeyClicked()) {
             ProfilerBridge.openProfileScreen()
         }

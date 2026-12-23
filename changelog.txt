@@ -3,7 +3,7 @@ Observable 26.1.2 NeoForge fork — notes for tasgon
 Written: 2026-12-23
 For: tasgon (original author)
 Original repo: https://github.com/tasgon/observable
-This fork: public GitHub under SultonMRP (same mod id: observable)
+This fork: https://github.com/SultonMRP/Observable-Fork (GitHub fork of tasgon/observable)
 
 This file is for you to port 26.1.2 into your tree. It is not a player changelog.
 Fork maintainers: SultonMRP, Cursor Grok. 26.1 overlay/profiler/network work is
@@ -21,12 +21,14 @@ Same mod id, same job: TPS profile entities / block entities / scheduled block
 and fluid ticks, overlay heat boxes + labels, profile GUI, /observable commands,
 protobuf+gzip network, optional sampler + upload.
 
-Built NeoForge jar: forge/build/libs/observable-5.4.5-26.1.2.jar
+Built NeoForge jar: forge/build/libs/observable-5.4.7-26.1.2.jar
 Requires at runtime: Architectury API 20.2.19+, Kotlin for Forge 6.6.0+
 5.4.3-26.1.2 was the first ATM11 jar. 5.4.4-26.1.2 adds the in-game report
 window (website-shaped), optional client, and Visit chat commands. 5.4.5-26.1.2
-is NOTICE / MPL packaging (LICENSE+NOTICE in the jar and player zip). Details
-are in the "5.4.4-26.1.2 fork extras" and "5.4.5-26.1.2" sections near the bottom.
+is NOTICE / MPL packaging (LICENSE+NOTICE in the jar and player zip). 5.4.6-26.1.2
+does not send C2S when the server has no Observable channel (U crash). 5.4.7-26.1.2
+sleeps the client on remote multiplayer without that channel; singleplayer is
+always on. Details are in the 5.4.4 / 5.4.5 / 5.4.6 / 5.4.7 sections near the bottom.
 
 If you merge this back, start from Polypheides pr/5-i18n, then apply the
 "This fork vs Polypheides" section at the bottom (small).
@@ -561,3 +563,31 @@ README: unofficial, License section, do not file on 509575.
 Questions: SultonMRP (this fork). Original project and issue tracker stay yours:
 https://github.com/tasgon/observable
 https://github.com/tasgon/observable/issues
+
+-------------------------------------------------------------------------------
+5.4.6-26.1.2 — U on a server without Observable
+-------------------------------------------------------------------------------
+NeoForge throws UnsupportedOperationException: Payload observable:channel-c2s
+may not be sent to the server! when Architectury sendToServer runs and the
+server never registered that channel (client-only Observable). ProfileScreen.init
+always sent RequestAvailability on U, so the client crashed.
+
+Fix: BetterChannel.sendToServer no-ops unless NetworkManager.canServerReceive
+(c2sLocation). Join / quit reset ProfileScreen.action to UNAVAILABLE so Start
+does not stay armed from a previous server that had the mod.
+
+Edited: BetterChannel.kt, ObservableClient.kt, gradle.properties (5.4.6-26.1.2).
+
+-------------------------------------------------------------------------------
+5.4.7-26.1.2 — sleep on remote multiplayer without Observable
+-------------------------------------------------------------------------------
+Gate is not "client loaded". Singleplayer / LAN host (hasSingleplayerServer) always
+runs overlay, U, join hint, profile GUI.
+
+Remote multiplayer: NetworkManager.canServerReceive(observable:channel-c2s).
+No channel → client sleep: drain U/overlay/cycle keys, no screens, no overlay
+draw, no join chat. Channel present → same as before.
+
+Edited: ObservableClient.kt, Overlay.kt, ProfilerBridge.kt, gradle.properties.
+
+GitHub: https://github.com/SultonMRP/Observable-Fork (forked from tasgon/observable).

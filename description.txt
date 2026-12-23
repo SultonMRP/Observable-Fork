@@ -1,0 +1,46 @@
+<p style="text-align:center"><strong style="color:#169179">Observable Unofficial</strong></p>
+
+Unofficial NeoForge 26.1.2 GitHub fork of tasgon's Observable. This does not replace the original project. Do not file this jar on tasgon's CurseForge project (id 509575).
+
+Original author: tasgon
+Original source and issues: https://github.com/tasgon/observable
+Original CurseForge (tasgon): https://www.curseforge.com/minecraft/mc-mods/observable
+This fork (source, MPL 3.2): https://github.com/SultonMRP/Observable-Fork
+Fork issues: https://github.com/SultonMRP/Observable-Fork/issues
+
+<strong style="color:#169179">License: Mozilla Public License 2.0</strong>
+Same license as tasgon's original. The jar and player zip ship LICENSE and NOTICE.txt. Source of this executable is the fork GitHub above. This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+<strong style="color:#169179">Minecraft 26.1.2 NeoForge.</strong>
+Needs Architectury API 20.2.19 or newer and Kotlin for Forge 6.6.0 or newer. Same mod id as upstream (observable). Not for other Minecraft versions or loaders.
+
+See what is taking tick time: entities, block entities, scheduled block ticks, and fluid ticks. Overlay draws heat boxes and µs/t labels in the world. Profile menu and in-game report window need the client jar. Dedicated server only still runs /observable and still gets the website report. Players without the client mod do not get overlay, the window chat link, or Visit.
+
+On a remote multiplayer server that does not have Observable, the client sleeps: no overlay, no profiler menu, no join chat. Singleplayer and a LAN host that loaded this jar stay fully on.
+
+<strong style="color:#169179">How to use</strong>
+
+Bind Open Profiler Menu under Controls (default U). Toggle the overlay with its keybind. Cycle cubes or wireframe with the render-mode keybind (unbound by default).
+
+Profile TPS from the menu. Scroll the duration. Optional sampler adds overhead. Results can upload if the server has an upload URL. The in-game report opens from the yellow chat link or /observable report (not automatically after the run). Visit uses the teleport commands below.
+
+<strong style="color:#169179">Slash</strong>
+
+/observable — help
+/observable run <seconds> — start a TPS profile
+/observable report — open the in-game report window (client mod required)
+/observable config — dump server settings
+/observable allow <player> / /observable deny <player>
+/observable set <field> <value>
+/observable tp <dim> entity <id>
+/observable tp <dim> position <x> <y> <z>
+/observable reset
+
+<strong style="color:#169179">Credits</strong>
+
+tasgon — original Observable. https://github.com/tasgon/observable
+Polypheides — 26.1 overlay, profiler mixins, networking, and i18n work on that repo
+Lucko's spark-mappings — sampler deobfuscation
+SultonMRP, Cursor Grok — this unofficial 26.1.2.130 NeoForge fork
+
+<strong style="color:#169179">Minecraft 26.1.2 NeoForge.</strong> Unofficial fork. tasgon's original remains at https://github.com/tasgon/observable

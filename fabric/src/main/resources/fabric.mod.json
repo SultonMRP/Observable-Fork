@@ -3,12 +3,12 @@
   "id": "observable",
   "version": "${version}",
   "name": "Observable",
-  "description": "Unofficial NeoForge 26.1.2 fork of tasgon's Observable (MPL-2.0). Original: https://github.com/tasgon/observable This fork: https://github.com/SultonMRP/Observable",
+  "description": "Unofficial NeoForge 26.1.2 fork of tasgon's Observable (MPL-2.0). Original: https://github.com/tasgon/observable This fork: https://github.com/SultonMRP/Observable-Fork",
   "authors": ["tasgon", "SultonMRP", "Cursor Grok"],
   "contact": {
     "homepage": "https://github.com/tasgon/observable",
-    "sources": "https://github.com/SultonMRP/Observable",
-    "issues": "https://github.com/SultonMRP/Observable/issues"
+    "sources": "https://github.com/SultonMRP/Observable-Fork",
+    "issues": "https://github.com/SultonMRP/Observable-Fork/issues"
   },
   "license": "MPL-2.0",
   "icon": "icon.png",

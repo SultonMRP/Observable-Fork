@@ -87,6 +87,8 @@ class BetterChannel(val id: Identifier) {
 
     fun canReceive(player: ServerPlayer): Boolean = NetworkManager.canPlayerReceive(player, s2cLocation)
 
+    fun canTalkToServer(): Boolean = NetworkManager.canServerReceive(c2sLocation)
+
     inline fun <reified T : Any> sendToPlayers(players: Iterable<ServerPlayer>, msg: T) {
         NetworkManager.sendToPlayers(
             players.filter { canReceive(it) },
@@ -96,5 +98,9 @@ class BetterChannel(val id: Identifier) {
 
     inline fun <reified T : Any> sendToPlayer(player: ServerPlayer, msg: T) = sendToPlayers(listOf(player), msg)
     inline fun <reified T : Any> sendToPlayersSplit(players: Iterable<ServerPlayer>, msg: T) = sendToPlayers(players, msg)
-    inline fun <reified T : Any> sendToServer(msg: T) = NetworkManager.sendToServer(createPayload(msg, Side.C2S))
+
+    inline fun <reified T : Any> sendToServer(msg: T) {
+        if (!canTalkToServer()) return
+        NetworkManager.sendToServer(createPayload(msg, Side.C2S))
+    }
 }
