@@ -56,6 +56,8 @@ shadowJar {
     dependsOn jar
     mainSpec.sourcePaths.clear()
     from(zipTree(jar.archiveFile))
+    from rootProject.file("LICENSE")
+    from rootProject.file("NOTICE.txt")
 
     exclude "fabric.mod.json"
     exclude "**/*.kotlin_metadata"

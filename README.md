@@ -1,8 +1,9 @@
-# Observable (NeoForge 26.1.2 fork)
+# Observable (unofficial NeoForge 26.1.2 fork)
 
-Fork of **tasgon**'s Observable for **Minecraft 26.1.2 NeoForge**.
+Unofficial fork of **tasgon**'s Observable for **Minecraft 26.1.2 NeoForge**. This does not replace the original project.
 
-Original author and canonical repo: [tasgon/observable](https://github.com/tasgon/observable)
+Original author and canonical repo: [tasgon/observable](https://github.com/tasgon/observable)  
+This fork: [SultonMRP/Observable](https://github.com/SultonMRP/Observable)
 
 This keeps the same mod id (`observable`): TPS profiling for entities, block entities, scheduled blocks and fluids, in-world overlay, profile screen, and `/observable` commands.
 
@@ -47,4 +48,7 @@ Bind **Open Profiler Menu** under Controls (default U), or run `/observable` as 
 - Lucko's [spark-mappings](https://github.com/lucko/spark-mappings) for sampler deobfuscation
 - SultonMRP, Cursor Grok — this 26.1.2.130 NeoForge fork
 
-Licensed under MPLv2 (same as upstream).
+## License
+
+**Mozilla Public License 2.0**, same as tasgon's original. Source of this fork: https://github.com/SultonMRP/Observable  
+See `LICENSE` and `NOTICE.txt`. Do not upload this jar to tasgon's CurseForge project (509575).

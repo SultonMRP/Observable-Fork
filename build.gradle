@@ -50,6 +50,7 @@ subprojects {
 
     jar {
         from rootProject.file("LICENSE")
+        from rootProject.file("NOTICE.txt")
     }
 
     tasks.withType(JavaCompile).configureEach {

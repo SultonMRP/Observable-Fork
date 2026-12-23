@@ -3,13 +3,14 @@
   "id": "observable",
   "version": "${version}",
   "name": "Observable",
-  "description": "See what's lagging your world.",
+  "description": "Unofficial NeoForge 26.1.2 fork of tasgon's Observable (MPL-2.0). Original: https://github.com/tasgon/observable This fork: https://github.com/SultonMRP/Observable",
   "authors": ["tasgon", "SultonMRP", "Cursor Grok"],
   "contact": {
     "homepage": "https://github.com/tasgon/observable",
-    "sources": "https://github.com/tasgon/observable"
+    "sources": "https://github.com/SultonMRP/Observable",
+    "issues": "https://github.com/SultonMRP/Observable/issues"
   },
-  "license": "MPL",
+  "license": "MPL-2.0",
   "icon": "icon.png",
   "environment": "*",
   "entrypoints": {

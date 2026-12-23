@@ -21,11 +21,12 @@ Same mod id, same job: TPS profile entities / block entities / scheduled block
 and fluid ticks, overlay heat boxes + labels, profile GUI, /observable commands,
 protobuf+gzip network, optional sampler + upload.
 
-Built NeoForge jar: forge/build/libs/observable-5.4.4-26.1.2.jar
+Built NeoForge jar: forge/build/libs/observable-5.4.5-26.1.2.jar
 Requires at runtime: Architectury API 20.2.19+, Kotlin for Forge 6.6.0+
 5.4.3-26.1.2 was the first ATM11 jar. 5.4.4-26.1.2 adds the in-game report
-window (website-shaped), optional client, and Visit chat commands. Details
-are in the "5.4.4-26.1.2 fork extras" section near the bottom.
+window (website-shaped), optional client, and Visit chat commands. 5.4.5-26.1.2
+is NOTICE / MPL packaging (LICENSE+NOTICE in the jar and player zip). Details
+are in the "5.4.4-26.1.2 fork extras" and "5.4.5-26.1.2" sections near the bottom.
 
 If you merge this back, start from Polypheides pr/5-i18n, then apply the
 "This fork vs Polypheides" section at the bottom (small).
@@ -539,6 +540,23 @@ Not changed
 -----------
 NativeProfiler / mixins / overlay draw path / upload HTTP / sampler.
 Fabric module is still in the tree; ATM11 ships the NeoForge shadowJar.
+
+-------------------------------------------------------------------------------
+5.4.5-26.1.2 — MPL notices in the ship
+-------------------------------------------------------------------------------
+No gameplay change. Packaging so a CurseForge / GitHub zip matches MPL 2.0
+and CurseForge fork rules (credit, source offer, not tasgon's project 509575).
+
+Root NOTICE.txt (copyright / original / fork URLs / Exhibit A / MPL 3.2 source).
+Gradle jar { from LICENSE; from NOTICE.txt } so both land in the NeoForge jar.
+Player zip (git n zip+): Observable/jar + LICENSE + NOTICE.txt.
+
+neoforge.mods.toml: license MPL-2.0, unofficial fork text in description,
+credits include both GitHub URLs, issueTrackerURL this fork.
+fabric.mod.json: same, contact.sources this fork, homepage still yours.
+gradle.properties: curseforge_id / modrinth_id still tasgon's (509575 / VYRu7qmG).
+  Comment says do not file this fork there. Names kept for Gradle publish blocks.
+README: unofficial, License section, do not file on 509575.
 
 Questions: SultonMRP (this fork). Original project and issue tracker stay yours:
 https://github.com/tasgon/observable
