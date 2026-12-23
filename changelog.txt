@@ -1,0 +1,372 @@
+Observable 26.1.2 NeoForge fork — notes for tasgon
+=================================================
+Written: 2026-12-23
+For: tasgon (original author)
+Original repo: https://github.com/tasgon/observable
+This fork: public GitHub under SultonMRP (same mod id: observable)
+
+This file is for you to port 26.1.2 into your tree. It is not a player changelog.
+Fork maintainers: SultonMRP, Cursor Grok. 26.1 overlay/profiler/network work is
+from Polypheides PRs 132-136 on your repo (branch pr/5-i18n). This fork then
+pinned versions to All the Mods 11 (NeoForge 26.1.2.130, Architectury 20.2.19,
+Kotlin for Forge 6.6.0) and compiled a NeoForge jar.
+
+MPL-2.0 is unchanged. You remain the original author. Please keep
+https://github.com/tasgon/observable as the canonical upstream.
+
+What this fork is
+-----------------
+Minecraft 26.1.2 / NeoForge 26.1.2.130, Architectury Loom (common + forge + fabric).
+Same mod id, same job: TPS profile entities / block entities / scheduled block
+and fluid ticks, overlay heat boxes + labels, profile GUI, /observable commands,
+protobuf+gzip network, optional sampler + upload.
+
+Built NeoForge jar: forge/build/libs/observable-5.4.3-26.1.2.jar
+Requires at runtime: Architectury API 20.2.19+, Kotlin for Forge 6.6.0+
+
+If you merge this back, start from Polypheides pr/5-i18n, then apply the
+"This fork vs Polypheides" section at the bottom (small).
+
+-------------------------------------------------------------------------------
+Build / tooling (1.21 Architectury Loom -> 26.1)
+-------------------------------------------------------------------------------
+Java 8/21 compile -> Java 25 (Mojang ships 25 on 26.1.2). Gradle 8.8 -> 9.4.0.
+settings.gradle refuses to run if the Gradle JVM is below 25.
+
+Root plugins:
+- architectury-plugin 3.4-SNAPSHOT -> 3.5-SNAPSHOT
+- dev.architectury.loom 1.7-SNAPSHOT -> dev.architectury.loom-no-remap 1.14-SNAPSHOT
+- Kotlin 1.9.x -> 2.4.10 (jvm + serialization plugins)
+- shadow: com.github.johnrengelman.shadow 8.1.1 -> com.gradleup.shadow 9.6.0
+- ktlint 11.5.1 -> 14.2.0, detekt 1.23.1 -> 1.23.8
+
+gradle.properties (this fork, ATM11-matched):
+  minecraft_version=26.1.2
+  neoforge_version=26.1.2.130
+  architectury_version=20.2.19
+  kotlin_for_forge_version=6.6.0
+  kotlin_serialization_version=1.11.0
+  fabric_loader_version=0.19.2
+  fabric_api_version=0.150.0+26.1.2
+  fabric_language_kotlin_version=1.13.13+kotlin.2.4.10
+  mod_version=5.4.3-26.1.2
+
+Polypheides 26.1 PRs used NeoForge 26.1.2.76, Architectury 20.0.6, KFF 6.2.0.
+This fork bumped those three so the jar loads on ATM11 (26.1.2.130 +
+architectury-neoforge-20.2.19 + kotlinforforge-6.6.0-all).
+
+common/build.gradle still uses fabric-loader only for @Environment / mixin,
+plus architectury common("neoforge","fabric").
+
+forge/build.gradle:
+- neoForge + architectury-neoforge + kotlinforforge-neoforge
+- shadow protobuf into observable.shadow.kotlinx.serialization.protobuf
+- Kotlin output dir forced into Java destinationDirectory (Loom-no-remap mix)
+- assemble.dependsOn shadowJar (no remapJar; loom-no-remap)
+
+Root build.gradle: architectury { compileOnly() } on allprojects.
+Kotlin jvmTarget 25. Java release 25.
+
+neoforge.mods.toml:
+- still modLoader = "javafml" (Java @Mod entry: ObservableForge)
+- architectury required [20.2.19,)
+- kotlinforforge required [6.6,)  -- was commented out on 1.21; ATM11 has it
+- minecraft [26.1.2]
+- neoforge [26.1.2.130,)
+- mixins config still observable.common.json
+- authors/credits name tasgon first, then SultonMRP, Cursor Grok
+- logoFile = icon.png (new)
+
+-------------------------------------------------------------------------------
+Minecraft / Yarn-style API renames you will hit everywhere
+-------------------------------------------------------------------------------
+net.minecraft.resources.ResourceLocation
+  -> net.minecraft.resources.Identifier
+  ResourceLocation.fromNamespaceAndPath -> Identifier.fromNamespaceAndPath
+  Identifier.parse(string) for serializers
+
+ClickEvent is no longer ClickEvent(Action, String):
+  ClickEvent.OpenUrl(URI)
+  ClickEvent.OpenFile(path)
+  ClickEvent.RunCommand(cmd)
+  helpers: observable.util.clickOpenUrl / clickOpenFile / clickRunCommand
+  in common/.../util/Constants.kt
+
+Player ops / singleplayer owner:
+  player.gameProfile is not enough for isOp
+  server.playerList.isOp(player.nameAndId())
+  server.isSingleplayerOwner(player.nameAndId())
+  Observable.kt hasPermission() uses those. GameInstance.getServer() was
+  dropped for permission; Observable.SERVER_INSTANCE is set from
+  LifecycleEvent.SERVER_STARTED / SERVER_STOPPING.
+
+Commands permission:
+  .requires { it.hasPermission(4) }
+  -> .requires { it.permissions().hasPermission(
+         net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER) }
+
+Teleport (Commands.kt teleport()):
+  1.21 player.connection.teleport(x,y,z, yaw, pitch, setOf())
+  26.1 same-dimension: PositionMoveRotation(pos, Vec3.ZERO, 0f, 0f)
+       then player.connection.teleport(rotation, setOf())
+  other dimension: player.teleportTo(level, x, y, z, setOf(), yaw, pitch, false)
+
+Fluid tick mixin target changed extra BlockState arg:
+  FluidState.tick(Level, BlockPos)
+  -> FluidState.tick(ServerLevel, BlockPos, BlockState)
+  ServerLevelMixin.observable$onTickLiquid matches that.
+
+Player chat:
+  CLIENT_CHAT.addMessage / GameInstance.getClient().gui.chat
+  -> mc.player?.sendSystemMessage(...)
+  ConfirmLinkScreen URI: Util.getPlatform().openUri(URI(dest))
+
+KeyMapping category:
+  string "category.observable.keybinds"
+  -> KeyMapping.Category.register(Identifier.fromNamespaceAndPath("observable","main"))
+  translation key.category.observable.main
+  1.21 keys key.observable.profile + category.observable.keybinds removed
+
+Screens:
+  render(GuiGraphics, ...) is not the 26.1 path
+  HUD / overlay screens use GuiGraphicsExtractor + extractRenderState
+  ProfileScreen still extends Screen; widgets are the same Button.builder pattern
+  but layout/status keys were rewritten (see i18n)
+
+Architectury GameInstance.getClient() usages on the client were replaced with
+Minecraft.getInstance() in ObservableClient / ProfileScreen.
+
+-------------------------------------------------------------------------------
+New / split source files (vs 1.21.1 tree)
+-------------------------------------------------------------------------------
+common/src/main/java/observable/server/NativeProfiler.java
+  Java tick hooks so mixins do not call Kotlin Profiler directly every tick.
+  setBlockEntityTicker / setEntityTicker / setBlockTicker / setFluidTicker
+  Mixins call NativeProfiler.tick* ; Profiler.init() installs the timing wrappers.
+
+common/src/main/java/observable/server/NativeTimingData.java
+  Replaces Profiler.TimingData for the maps the mixins write.
+  Props.currentTarget is AtomicReference<NativeTimingData>.
+
+common/src/main/kotlin/observable/client/ObservableClient.kt
+  All client init that used to live in Observable.clientInit():
+  keybinds, overlay load, S2C handlers, join/quit, join message.
+  Observable.kt is common-only now (CHANNEL, PROFILER, RESULTS, commands,
+  C2S handlers, server lifecycle).
+
+common/src/main/kotlin/observable/client/ClientConfig.kt
+  config/observable.json via Architectury Platform.getConfigFolder()
+  overlay on/off, RenderMode CUBES|WIREFRAME, profileDuration, silenceJoinMessage
+  (default silenceJoinMessage = true in this tree)
+
+common/src/main/kotlin/observable/client/ProfilerBridge.kt
+  Loader-agnostic world pass + HUD. Fabric and NeoForge hooks call
+  ProfilerBridge.render(...) and renderHud(...).
+  Overlay implements WorldRenderer + ClientBridge.
+  Draw boxes/lines through MultiBufferSource + custom RenderTypes.
+  Labels: Font.drawInBatch SEE_THROUGH, hard cap MAX_DISTANCE_SQ = 4096 (64 blocks).
+  Optional flush so labels draw over water/particles (NeoForge AfterLevel passes true).
+
+common/src/main/java/observable/client/ObservableRenderTypes.java
+  Custom RenderTypes: observable_xray_lines, observable_xray_boxes
+  Built from vanilla LINES_SNIPPET / DEBUG_FILLED_SNIPPET with:
+    no depth stencil (Optional.empty())
+    BlendFunction.TRANSLUCENT
+    WRITE_ALL
+  26.1 removed VertexBuffer upload/drawWithShader, RenderStateShard,
+  GameRenderer.getPositionColorShader, RenderSystem.enableBlend/disableDepthTest.
+
+common/src/main/java/observable/mixin/accessor/ObservableRenderTypeAccessor.java
+  @Invoker RenderType.create(String, RenderSetup)
+
+common/src/main/java/observable/mixin/accessor/ObservableRenderPipelinesAccessor.java
+  @Accessor LINES_SNIPPET, DEBUG_FILLED_SNIPPET on RenderPipelines
+
+common/src/main/resources/icon.png
+  logoFile in mods.toml / fabric.mod.json
+
+common/src/main/resources/assets/observable/lang/sv_se.json
+  new Swedish file (Polypheides PR 136)
+
+Removed / replaced 1.21 overlay internals:
+  Overlay.OverlayRenderType reflection into CompositeRenderType
+  VertexBuffer VBO cache (createVBO / drawWithShader)
+  PoseStack overlay path from RenderLevelStageEvent.poseStack
+  Behaviour: mesh rebuilt every frame via bufferSource (no VBO cache).
+  Planned follow-up on the PR: GpuBuffer cache.
+
+-------------------------------------------------------------------------------
+Mixins (observable.common.json)
+-------------------------------------------------------------------------------
+compatibilityLevel JAVA_8 -> JAVA_21
+
+mixins: LevelMixin, ServerLevelMixin (same names)
+
+client:  (new)
+  accessor.ObservableRenderPipelinesAccessor
+  accessor.ObservableRenderTypeAccessor
+
+LevelMixin.tickBlockEntities:
+  still Redirect TickingBlockEntity.tick()
+  now: if profiling && !isClientSide -> NativeProfiler.tickBlockEntity
+  else ticker.tick()
+  Props.notProcessing is AtomicBoolean (.get() not a plain boolean)
+
+ServerLevelMixin:
+  tickFluid -> FluidState.tick(ServerLevel, BlockPos, BlockState)
+  tickBlock -> BlockState.tick(ServerLevel, BlockPos, RandomSource) (same idea)
+  tickNonPassenger -> Entity.tick
+  tickPassenger -> Entity.rideTick
+  all go through NativeProfiler.tickEntity/tickBlock/tickFluid
+  old observable$track helper inlined into NativeProfiler
+
+-------------------------------------------------------------------------------
+Networking (BetterChannel.kt)
+-------------------------------------------------------------------------------
+Still Architectury NetworkManager + SplitPacketTransformer + protobuf + gzip.
+ResourceLocation -> Identifier for channel ids (observable:channel-s2c / -c2s).
+CustomPacketPayload.Type<SerializedPayload> stored as s2cType / c2sType.
+registerS2CPayloadType / registerReceiver signatures take the Type, not a raw
+Identifier in the 26.1 Architectury API this tree uses.
+
+Player receive check: NetworkManager.canPlayerReceive(player, s2cLocation)
+
+S2C / C2S packet classes are the same idea (InitTPSProfile, RequestAvailability,
+ProfilingStarted, ProfilingCompleted, ProfilingResult, Availability, ProfilerInactive).
+
+Client packet handlers moved to ObservableClient.clientInit() so common Observable.kt
+does not classload client GUI on the dedicated server.
+
+-------------------------------------------------------------------------------
+Client overlay + GUI behaviour changes vs 1.21.1
+-------------------------------------------------------------------------------
+Overlay checkbox on the profile screen was removed. Overlay is a keybind
+(key.observable.overlay). Menu is key.observable.settings (default U / 85).
+Cycle cubes/wireframe: key.observable.cycle_render_mode (unbound).
+
+ProfileScreen: Visual Options (render mode, Clear Results), section headers,
+keybind hint line. Duration stored in ClientConfig.profileDuration.
+
+ClientSettings: re-laid-out settings, "silence join message", Key Binds button
+that opens vanilla controls and tries to jump to category Observable
+(KeyBindDeepLink in ClientSettings.kt, 40-tick arm).
+
+Join announce used Marker + chat addMessage. Now ObservableClient.showJoinMessage
+with text.observable.join_message, skipped when silenceJoinMessage is true.
+
+NeoForge hook (ForgeClientHooks.kt):
+  RenderLevelStageEvent.AfterLevel  (not Stage.AFTER_PARTICLES + poseStack)
+  Passes event.modelViewMatrix and camera pos ZERO because Overlay already
+  subtracts camera; AfterLevel matrix is authoritative.
+  RenderGuiEvent.Post -> ProfilerBridge.renderHud
+
+Fabric hook (fabric/.../Client.kt):
+  LevelRenderEvents.END_MAIN
+  HudElementRegistry.addLast + extractRenderState(GuiGraphicsExtractor, DeltaTracker)
+
+-------------------------------------------------------------------------------
+Profiler / Props
+-------------------------------------------------------------------------------
+Props.notProcessing: boolean -> AtomicBoolean
+Props.currentTarget: AtomicReference<NativeTimingData>
+Profiler uses a dedicated lock object (not synchronized on the boxed Boolean).
+notProcessing is volatile via AtomicBoolean so sampler threads see it.
+
+Observable.PROFILER.init() + Remapper.init() + Constants.load() from Observable.init().
+Server thread stored as Observable.SERVER_INSTANCE instead of Profiler.serverThread
+in the 1.21 field.
+
+Upload path is the same HTTP POST gzip JSON to ServerSettings.uploadURL.
+
+-------------------------------------------------------------------------------
+i18n (en_us, ru_ru, sv_se)
+-------------------------------------------------------------------------------
+Added/renamed keys (do not ship the old key.observable.profile /
+category.observable.keybinds):
+  key.category.observable.main
+  key.observable.settings
+  key.observable.overlay
+  key.observable.cycle_render_mode
+  text.observable.category.profiler
+  text.observable.category.visuals
+  text.observable.clear
+  text.observable.help_toggle
+  text.observable.help_unbound
+  text.observable.join_message
+  text.observable.render_mode
+  text.observable.render_mode.cubes
+  text.observable.render_mode.wireframe
+  text.observable.silence_join
+  text.observable.status.finished
+  text.observable.status.new
+  text.observable.status.running
+
+ru_ru also filled previously missing after_save, announce, cmd, minRate.
+
+-------------------------------------------------------------------------------
+Commands (still /observable, op/gamemaster)
+-------------------------------------------------------------------------------
+/observable
+/observable config
+/observable run <duration>
+/observable allow <player>
+/observable deny <player>
+/observable set <field> <value>   (reflects ServerSettingsData fields)
+/observable tp <dim> entity <id>
+/observable tp <dim> position <pos>
+/observable reset
+
+set command now folds ServerSettingsData::class.java.declaredFields
+(not ServerSettings::class.java) — check that class split if you merge.
+
+-------------------------------------------------------------------------------
+This fork vs Polypheides pr/5-i18n (only these extra edits)
+-------------------------------------------------------------------------------
+gradle.properties:
+  architectury_version 20.0.6 -> 20.2.19
+  neoforge_version 26.1.2.76 -> 26.1.2.130
+  kotlin_for_forge_version 6.2.0 -> 6.6.0
+  mod_version 5.4.3 -> 5.4.3-26.1.2
+
+forge/src/main/resources/META-INF/neoforge.mods.toml:
+  authors/credits (tasgon first)
+  kotlinforforge required [6.6,)
+  architectury [20.2.19,)
+  minecraft [26.1.2]
+  neoforge [26.1.2.130,)
+
+fabric.mod.json authors include SultonMRP, Cursor Grok after tasgon.
+README.md rewritten as a 26.1.2 fork notice + your GitHub URL.
+
+No intentional gameplay changes on top of the 26.1 port. Overlay, sampler,
+upload, commands, and mixins are the Polypheides 26.1 behaviour.
+
+-------------------------------------------------------------------------------
+Open PRs on your repo this tree is based on
+-------------------------------------------------------------------------------
+https://github.com/tasgon/observable/pull/132  build: tooling / deps / ci
+https://github.com/tasgon/observable/pull/133  profiler + tick mixins
+https://github.com/tasgon/observable/pull/134  overlay / rendering / GUI
+https://github.com/tasgon/observable/pull/135  Architectury networking + client split
+https://github.com/tasgon/observable/pull/136  i18n + icon
+Stacked head: Polypheides/observable pr/5-i18n
+  https://github.com/Polypheides/observable/tree/pr/5-i18n
+
+Your own 26.1 branches (tasgon/26.1-compile, tasgon/26.1-init-slop) were the
+base those PRs targeted.
+
+-------------------------------------------------------------------------------
+Suggested merge order for upstream
+-------------------------------------------------------------------------------
+1. Merge or cherry-pick Polypheides 132 -> 136 as you already split them.
+2. Bump NeoForge / Architectury / KFF to whatever 26.1.2 line you support
+   (26.1.2.130 + Architectury 20.2.19 + KFF 6.6.0 is proven on ATM11).
+3. Keep kotlinforforge as a required NeoForge dep if you do not shade Kotlin
+   stdlib; ATM11 already ships it.
+4. Re-test mixin targets on each NeoForge patch (tickFluid signature is the
+   easy break).
+5. Overlay VBO/GpuBuffer cache is still a follow-up (PR 134 note).
+
+Questions: SultonMRP (this fork). Original project and issue tracker stay yours:
+https://github.com/tasgon/observable
+https://github.com/tasgon/observable/issues

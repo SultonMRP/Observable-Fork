@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "observable",
+  "version": "${version}",
+  "name": "Observable",
+  "description": "See what's lagging your world.",
+  "authors": ["tasgon", "SultonMRP", "Cursor Grok"],
+  "contact": {
+    "homepage": "https://github.com/tasgon/observable",
+    "sources": "https://github.com/tasgon/observable"
+  },
+  "license": "MPL",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["observable.fabric.ObservableFabric"],
+    "client": ["observable.fabric.Client"]
+  },
+  "mixins": ["observable.common.json"],
+  "depends": {
+    "fabricloader": ">=0.19.1",
+    "fabric-api": ">=0.145.4+26.1.2",
+    "fabric-language-kotlin": ">=1.13.10+kotlin.2.3.20",
+    "minecraft": "26.1.2",
+    "architectury": ">=20.0.0"
+  }
+}

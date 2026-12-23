@@ -1,0 +1,47 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+issueTrackerURL = "https://github.com/tasgon/observable/issues"
+license = "MPL"
+authors = "tasgon, SultonMRP, Cursor Grok"
+credits = "tasgon (original), Polypheides (26.1 port), SultonMRP, Cursor Grok (26.1.2 NeoForge fork)"
+
+[[mods]]
+modId = "observable"
+version = "${version}"
+displayName = "Observable"
+logoFile = "icon.png"
+description = '''
+See what's lagging your world.
+'''
+
+[[dependencies.observable]]
+modId = "architectury"
+type = "required"
+versionRange = "[20.2.19,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.observable]]
+modId = "kotlinforforge"
+type = "required"
+versionRange = "[6.6,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.observable]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1.2]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.observable]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.2.130,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "observable.common.json"
+
